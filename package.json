@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "npm run build && node server.mjs ./dist/",
     "build": "node scripts/build.mjs",
+    "check:site": "node scripts/check-site.mjs",
     "test": "node --test scripts/blog/*.test.mjs scripts/localization/*.test.mjs scripts/transforms/*.test.mjs",
     "start": "node server.mjs ./dist/"
   },

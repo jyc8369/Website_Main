@@ -47,6 +47,15 @@ Run the blog generator tests:
 npm test
 ```
 
+Build the site and check all generated HTML for broken internal links and required metadata on localized pages:
+
+```sh
+npm run build
+npm run check:site
+```
+
+The site check validates local link targets using the same directory-index behavior as static hosting. It checks `lang`, title, description, canonical URL, and Open Graph title, description, and image metadata on pages under `/ko/`, `/en/`, and `/ja/`.
+
 Build the static site into `dist/`:
 
 ```sh
