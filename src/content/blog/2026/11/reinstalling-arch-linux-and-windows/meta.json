@@ -1,0 +1,14 @@
+{
+  "slug": "reinstalling-arch-linux-and-windows",
+  "titles": {
+    "ko": "윈도우와 리눅스를 모두 지우고, 다시 아치 리눅스로",
+    "en": "Wiping Windows and Linux, Then Returning to Arch Linux",
+    "ja": "WindowsとLinuxを消去し、Arch Linuxに戻る"
+  },
+  "published_at": "2026-11-03T13:03:05-07:00",
+  "descriptions": {
+    "ko": "두 디스크를 정리하고 아치 리눅스와 윈도우를 다시 설치한 뒤, GPU 패스스루와 듀얼 부팅, CI/CD 계획을 정리했습니다.",
+    "en": "After wiping two drives and reinstalling Arch Linux and Windows, I reconsidered GPU passthrough, dual booting, and CI/CD.",
+    "ja": "2台のドライブを消去してArch LinuxとWindowsを再インストールしたあと、GPUパススルーやデュアルブート、CI/CDについて考え直しました。"
+  }
+}
