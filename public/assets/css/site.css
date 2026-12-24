@@ -532,3 +532,4 @@ body.menu-open { overflow: hidden; }
 .article-body h2 { letter-spacing: -.035em; }
 .article-body blockquote { font: italic 27px/1.5 Georgia,serif; border-left: 0; padding: 24px 0; border-block: 1px solid var(--border); }
 @media(max-width:480px) { .article-body blockquote { font-size: 23px; } }
+@media print { .scroll-reveal-ready .scroll-reveal { opacity: 1 !important; transform: none !important; } }
