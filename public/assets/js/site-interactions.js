@@ -4,7 +4,6 @@
   const menuToggle = document.querySelector(".menu-toggle");
   const primaryNavigation = document.querySelector("#primary-navigation");
   const themeToggle = document.querySelector(".theme-toggle");
-  const header = document.querySelector(".site-header");
   const html = document.documentElement;
   if (document.body.dataset.page === "not-found") {
     let selectedLanguage = null;
@@ -177,30 +176,4 @@ html.lang = selectedLanguage;
       first?.focus();
     }
   });
-
-  if (!header || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  let previousY = window.scrollY;
-  let lastDirectionChange = previousY;
-  let scheduled = false;
-
-  window.addEventListener("scroll", () => {
-    if (scheduled) return;
-    scheduled = true;
-    window.requestAnimationFrame(() => {
-      const currentY = window.scrollY;
-      const delta = currentY - previousY;
-      previousY = currentY;
-
-      if (currentY < 80) {
-        header.classList.remove("is-hidden");
-        lastDirectionChange = currentY;
-      } else if (Math.abs(currentY - lastDirectionChange) >= 18) {
-        if (header.contains(document.activeElement) || primaryNavigation?.classList.contains("is-open")) header.classList.remove("is-hidden");
-        else if (delta > 0) header.classList.add("is-hidden");
-        else if (delta < 0) header.classList.remove("is-hidden");
-        lastDirectionChange = currentY;
-      }
-      scheduled = false;
-    });
-  }, { passive: true });
 })();
