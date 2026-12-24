@@ -22,10 +22,6 @@ async function fixture(t) {
   const contentDir = path.join(root, "content");
   const outputDir = path.join(root, "dist");
   await mkdir(path.join(contentDir, "2026", "10"), { recursive: true });
-  for (const locale of ["ko", "en", "ja"]) {
-    await mkdir(path.join(outputDir, locale), { recursive: true });
-    await writeFile(path.join(outputDir, locale, "index.html"), '<span class="explore-status">Coming Soon</span>');
-  }
   t.after(() => rm(root, { recursive: true, force: true }));
   return { contentDir, outputDir };
 }
@@ -91,4 +87,16 @@ test("keeps source-provided markup, links, code, and headings intact", async (t)
   const article = await readFile(path.join(outputDir, "en", "blog", "2026", "10", "html-content", "index.html"), "utf8");
   assert.ok(article.includes(html));
   assert.match(article, /href="#heading"/);
+});
+
+test("numbers the title of later list pages and writes an index even without posts", async (t) => {
+  const { contentDir, outputDir } = await fixture(t);
+  await generateBlog({ contentDir, outputDir });
+  assert.match(await readFile(path.join(outputDir, "en", "blog", "index.html"), "utf8"), /<title>jyc8369\.dev — Blog<\/title>/);
+
+  for (let number = 0; number < 21; number += 1) {
+    await writePost(contentDir, `post-${String(number).padStart(2, "0")}`, metadata(`post-${String(number).padStart(2, "0")}`, `2026-10-${String(number + 1).padStart(2, "0")}T12:00:00-07:00`));
+  }
+  await generateBlog({ contentDir, outputDir });
+  assert.match(await readFile(path.join(outputDir, "ko", "blog", "page", "2", "index.html"), "utf8"), /<title>jyc8369\.dev — 블로그 \(2\)<\/title>/);
 });

@@ -41,28 +41,23 @@ export async function generateBlog({
     for (const locale of LOCALES) {
       const outputPath = path.join(outputDir, locale, "blog", datePath, article.slug, "index.html");
       const translation = article.translations[locale];
-      const html = applySharedShell(renderArticlePage({ article, locale, translation, siteName, newer, older }), { locale, route: article.routes[locale], siteName });
+      const html = renderArticlePage({ article, locale, translation, siteName, newer, older });
       await mkdir(path.dirname(outputPath), { recursive: true });
       await writeFile(outputPath, html, "utf8");
       article[`${locale}Path`] = outputPath;
     }
   }
 
-  if (articles.length) {
-    const pageCount = Math.ceil(articles.length / 20);
-    for (const locale of LOCALES) {
-      for (let pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
-        const route = pageNumber === 1 ? `/${locale}/blog/` : `/${locale}/blog/page/${pageNumber}/`;
-        const pagePath = pageNumber === 1
-          ? path.join(outputDir, locale, "blog", "index.html")
-          : path.join(outputDir, locale, "blog", "page", String(pageNumber), "index.html");
-        const html = renderBlogIndex({ articles, locale, pageNumber, pageCount, route, siteName });
-        await mkdir(path.dirname(pagePath), { recursive: true });
-        await writeFile(pagePath, html, "utf8");
-      }
-      const homePath = path.join(outputDir, locale, "index.html");
-      const homeHtml = await readFile(homePath, "utf8");
-      await writeFile(homePath, homeHtml.replace(/<span\b[^>]*class="explore-status"[^>]*>[\s\S]*?<\/span>/gi, ""), "utf8");
+  const pageCount = Math.max(1, Math.ceil(articles.length / 20));
+  for (const locale of LOCALES) {
+    for (let pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
+      const route = pageNumber === 1 ? `/${locale}/blog/` : `/${locale}/blog/page/${pageNumber}/`;
+      const pagePath = pageNumber === 1
+        ? path.join(outputDir, locale, "blog", "index.html")
+        : path.join(outputDir, locale, "blog", "page", String(pageNumber), "index.html");
+      const html = renderBlogIndex({ articles, locale, pageNumber, pageCount, route, siteName });
+      await mkdir(path.dirname(pagePath), { recursive: true });
+      await writeFile(pagePath, html, "utf8");
     }
   }
 
@@ -115,12 +110,12 @@ function renderBlogIndex({ articles, locale, pageNumber, pageCount, route, siteN
   }).join("");
   const pagination = pageCount < 2 ? "" : `<nav class="blog-pagination" aria-label="${({ ko: "페이지 탐색", en: "Pagination", ja: "ページ移動" })[locale]}">${pageNumber > 1 ? `<a href="${pageNumber === 2 ? `/${locale}/blog/` : `/${locale}/blog/page/${pageNumber - 1}/`}" rel="prev">${({ ko: "이전", en: "Previous", ja: "前へ" })[locale]}</a>` : ""}<ol>${pageLinks}</ol>${pageNumber < pageCount ? `<a href="/${locale}/blog/page/${pageNumber + 1}/" rel="next">${({ ko: "다음", en: "Next", ja: "次へ" })[locale]}</a>` : ""}</nav>`;
   const main = `<main id="main-content" tabindex="-1" class="page-container content-page" data-ui="main-content"><header class="page-intro" data-ui="blog-intro"><span class="eyebrow">01 / ${locale === "ko" ? "블로그" : title.toUpperCase()}</span><h1>${title}</h1><p>${description}</p></header><ol class="blog-list" aria-label="${({ ko: "게시물", en: "Posts", ja: "記事" })[locale]}">${rows}</ol>${pagination}</main>`;
-  return renderDocument({ locale, title: `${title} — ${siteName}`, description, route, main, siteName });
+  return renderDocument({ locale, title: `${siteName} — ${title}${pageNumber > 1 ? ` (${pageNumber})` : ""}`, description, route, main, siteName });
 }
 
 function renderDocument({ locale, title, description, route, main, siteName }) {
   return `<!doctype html>
-<html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090909"><meta name="description" content="${escapeAttribute(description)}"><title>jyc8369.dev — ${escapeHtml(({ ko: "블로그", en: "Blog", ja: "ブログ" })[locale])}</title><script src="/assets/js/theme-init.js"></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"><link rel="stylesheet" href="/assets/css/site.css"></head><body>${renderSharedHeader({ locale, route, siteName })}${main}${renderSharedFooter(locale)}<script src="/assets/js/site-interactions.js" defer></script><script src="/assets/js/scroll-reveal.js" defer></script></body></html>`;
+<html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090909"><meta name="description" content="${escapeAttribute(description)}"><title>${escapeHtml(title)}</title><script src="/assets/js/theme-init.js"></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"><link rel="stylesheet" href="/assets/css/site.css"></head><body>${renderSharedHeader({ locale, route, siteName })}${main}${renderSharedFooter(locale)}<script src="/assets/js/site-interactions.js" defer></script><script src="/assets/js/scroll-reveal.js" defer></script></body></html>`;
 }
 
 function renderSharedHeader({ locale, route = `/${locale}/blog/`, siteName }) {
@@ -142,13 +137,6 @@ function renderSharedFooter(locale) {
   const contact = ({ ko: "연락처", en: "Contact", ja: "連絡先" })[locale];
   const email = ({ ko: "이메일", en: "Email", ja: "メール" })[locale];
   return `<footer id="site-footer" class="site-footer" data-ui="site-footer"><div class="page-container footer-inner"><span class="footer-copyright">© 2026 jyc8369</span><nav class="footer-links" aria-label="${contact}" data-ui="footer-links"><a href="/en/privacy/">Privacy</a><a href="https://github.com/jyc8369" data-ui="footer-github">GitHub</a><a href="mailto:owner@jyc8369.dev" data-ui="footer-email">${email}</a></nav></div></footer>`;
-}
-
-function applySharedShell(html, { locale, route, alternateRoute, siteName }) {
-  html = html.replace(/<header id="site-header"[\s\S]*?<\/header>/, renderSharedHeader({ locale, route, alternateRoute, siteName }));
-  html = html.replace(/<footer id="site-footer"[\s\S]*?<\/footer>/, renderSharedFooter(locale));
-  html = html.replace(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">[\s\S]*?<link rel="stylesheet" href="\/assets\/site\.css">/, '<script src="/assets/js/theme-init.js"></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"><link rel="stylesheet" href="/assets/css/site.css">');
-  return html;
 }
 
 async function readArticle(filePath, contentDir) {
@@ -224,9 +212,9 @@ function renderArticlePage({ article, locale, translation, siteName, newer, olde
   const body = translation.html;
   const toc = renderToc(translation.headings);
   const labels = {
-    ko: { back: "← 블로그", toc: "목차", list: "블로그 목록", previous: "이전 글", next: "다음 글" },
-    en: { back: "← Back to Blog", toc: "Contents", list: "All posts", previous: "Previous", next: "Next" },
-    ja: { back: "← ブログ", toc: "目次", list: "記事一覧", previous: "前の記事", next: "次の記事" },
+    ko: { back: "← 블로그", toc: "목차", list: "블로그 목록" },
+    en: { back: "← Back to Blog", toc: "Contents", list: "All posts" },
+    ja: { back: "← ブログ", toc: "目次", list: "記事一覧" },
   }[locale];
   const navToc = toc.replace('aria-label="목차"', `aria-label="${labels.toc}"`).replace(">목차</h2>", `>${labels.toc}</h2>`);
   const directions = renderNeighborLinks(newer, older, locale);
