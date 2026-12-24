@@ -185,7 +185,7 @@ p { color: var(--body-text); }
 .featured-lab:hover { border-color: #666; background: var(--surface-raised); }
 .lab-mark { display: flex; flex-direction: column; font: 72px/.9 Georgia, serif; }
 .lab-mark > span { margin-top: 8px; font: 11px/1.6 var(--mono); letter-spacing: .1em; }
-.featured-lab-copy { display: grid; gap: 8px; }
+.featured-lab-copy { display: grid; gap: 8px; padding-right: 36px; }
 .featured-lab-copy strong { font-size: 21px; line-height: 1.2; }
 .featured-lab-copy > span { color: var(--body-text); font-size: 15px; line-height: 1.7; }
 .featured-lab-arrow { position: absolute; right: 28px; bottom: 28px; font-size: 24px; }
