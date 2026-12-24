@@ -46,6 +46,9 @@ test("publishes localized HTML bodies with shared metadata and language routes",
     const html = await readFile(path.join(outputDir, locale, "blog", "2026", "10", "sample-post", "index.html"), "utf8");
     assert.match(html, new RegExp(`<html lang="${locale}">`));
     assert.match(html, /rel="alternate" hreflang="ja"/);
+    const title = metadata("sample-post").titles[locale];
+    assert.ok(html.includes(`<title>jyc8369.dev — ${title}</title>`));
+    assert.ok(html.includes(`<meta property="og:title" content="${title} — jyc8369.dev">`));
   }
   const article = await readFile(path.join(outputDir, "ja", "blog", "2026", "10", "sample-post", "index.html"), "utf8");
   assert.match(article, /日本語の本文です/);
