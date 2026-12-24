@@ -13,8 +13,8 @@
 <h2 id="a-push-to-the-repository-triggers-deployment">A push to the repository triggers deployment</h2>
 <p>The website code is public in a GitHub repository. I set it up so that pushing changes to the <code>main</code> branch automatically builds and deploys the site. I do not have to log into a server to upload files or restart a process.</p>
 <p>Moving the hosting also gave me the separation I wanted. The website deployment no longer depends on the state of my home server. Even if my home network or server has a problem, the static site is served from a separate deployment environment.</p>
-<h2 id="i-write-in-markdown-and-generate-html">I write in Markdown and generate HTML</h2>
-<p>I write the blog posts as Markdown files. Markdown is familiar to me, and it is easier to read and edit a draft that way. I could write posts in HTML, but Markdown makes the content easier to scan without tags mixed in.</p>
-<p>The build process reads the Markdown source and automatically creates Korean, English, and Japanese pages. That lets me focus on writing, then add a file to the repository when I am ready to publish.</p>
-<p>If you want to look at the technology choices or how I solved a problem, feel free to explore the Markdown drafts and code in the public GitHub repository. I hope it can be a useful reference if you are interested in writing in Markdown and turning static pages into a website.</p>
+<h2 id="posts-are-html-files-and-the-build-creates-the-pages">Posts are HTML files, and the build creates the pages</h2>
+<p>Each blog post is a <code>meta.json</code> file plus one HTML file per language (<code>ko.html</code>, <code>en.html</code>, <code>ja.html</code>). I first wrote the posts as Markdown files and switched to this on October 17, 2026.</p>
+<p>The build process reads these files and automatically creates Korean, English, and Japanese pages. That lets me focus on writing, then add a folder to the repository when I am ready to publish.</p>
+<p>If you want to look at the technology choices or how I solved a problem, feel free to explore the post sources and code in the public GitHub repository. I hope it can be a useful reference if you are interested in turning static pages into a website.</p>
 <p>Related reading: <a href="/en/blog/2026/10/bought-a-domain-on-a-whim/">The Domain I Bought on a Whim</a> · <a href="/en/blog/2026/10/my-infrastructure-in-canada/">Servers and a Warm Room in Canada</a>.</p>
