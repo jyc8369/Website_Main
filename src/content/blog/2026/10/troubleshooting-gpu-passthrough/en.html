@@ -1,4 +1,3 @@
-<h2 id="still-troubleshooting-gpu-passthrough">Still Troubleshooting GPU Passthrough</h2>
 <p>I previously wrote about setting up GPU passthrough so I could use Linux and Windows at the same time. I tried the setup again on new hardware, but I have not managed to get it working yet. I want to briefly record where things stand.</p>
 <p>I configured IOMMU and GPU passthrough itself. But when I pass the GPU to a Windows virtual machine and enable its driver, the guest operating system blue-screens. If I do not pass through the GPU and let the virtual machine use CPU-based graphics, Windows boots normally.</p>
 <p>Windows can boot while the driver is disabled, but I have not figured out what goes wrong when the driver is enabled. The blue screen seems to point to a memory-address access issue, but I cannot determine the cause from that message alone. The crash is intermittent, which also makes it difficult to reproduce and analyze.</p>
