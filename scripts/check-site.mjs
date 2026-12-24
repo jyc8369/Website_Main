@@ -80,9 +80,30 @@ for (const file of htmlFiles) {
   }
 }
 
+const sitemapFile = path.join(root, "sitemap.xml");
+let sitemap = "";
+try { sitemap = await readFile(sitemapFile, "utf8"); }
+catch { errors.push("sitemap.xml: missing"); }
+const sitemapUrls = new Set(Array.from(sitemap.matchAll(/(?:<loc>([^<]+)<\/loc>|<xhtml:link\b[^>]*\bhref="([^"]+)")/g), (match) => match[1] ?? match[2]));
+for (const url of sitemapUrls) {
+  let pathname;
+  try {
+    const parsed = new URL(url);
+    if (parsed.origin !== "https://jyc8369.dev") { errors.push(`sitemap.xml: URL outside the site: ${url}`); continue; }
+    pathname = parsed.pathname;
+  } catch { errors.push(`sitemap.xml: invalid URL ${url}`); continue; }
+  const target = routeToFile(pathname);
+  const file = target && (pathname.endsWith("/") ? path.join(target, "index.html") : target);
+  let html;
+  try { html = file ? await readFile(file, "utf8") : null; }
+  catch { html = null; }
+  if (html === null) errors.push(`sitemap.xml: page does not exist: ${url}`);
+  else if (/<meta\b(?=[^>]*\bname=["']robots["'])(?=[^>]*\bcontent=["'][^"']*noindex)[^>]*>/i.test(html)) errors.push(`sitemap.xml: page is noindex: ${url}`);
+}
+
 if (errors.length) {
   console.error(`Site check found ${errors.length} issue(s):\n${errors.map((error) => `- ${error}`).join("\n")}`);
   process.exitCode = 1;
 } else {
-  console.log(`Site check passed: ${htmlFiles.length} HTML pages, internal links, and localized page metadata.`);
+  console.log(`Site check passed: ${htmlFiles.length} HTML pages, internal links, localized page metadata, and ${sitemapUrls.size} sitemap URLs.`);
 }
