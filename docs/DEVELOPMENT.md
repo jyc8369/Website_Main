@@ -4,12 +4,13 @@ This guide documents the verified development and deployment workflow for the st
 
 ## Source layout
 
-- `src/pages/` contains static HTML page sources, arranged by their output paths. Korean and English pages are authored there; the Japanese pages, 404 page, and English privacy page are generated during the build.
+- `src/pages/` contains static HTML page sources, arranged by their output paths. Korean and English pages, the Japanese home and icosahedron pages, the 404 page, and the language chooser pages are authored there. The Japanese about and lab list pages, the English privacy page, and the blog pages are generated during the build.
 - `public/` contains static assets copied to the output unchanged, including `assets/css/`, `assets/js/`, `assets/images/`, and the Cloudflare `_headers` file.
 - `src/content/blog/YYYY/MM/english-slug/` contains one `meta.json` file with shared metadata and `ko.html`, `en.html`, and `ja.html` article bodies. The build wraps each valid body in the shared localized page template.
-- `scripts/localization/generate.mjs` explicitly generates Japanese pages, the 404 page, and the English privacy page during the build.
-- `scripts/blog/generate.mjs` turns valid posts into pages for Korean, English, and Japanese.
-- `scripts/build.mjs` copies `src/pages/` and `public/` into `dist/`, then calls the localization and blog generators and applies metadata, navigation, and external-link transforms.
+- `scripts/localization/generate.mjs` generates the Japanese about and lab list pages and the English privacy page during the build.
+- `scripts/blog/generate.mjs` turns valid posts into article pages and blog list pages for Korean, English, and Japanese.
+- `scripts/sitemap.mjs` writes `dist/sitemap.xml` from the built pages: every localized page that is not `noindex`, with its hreflang alternates. `public/robots.txt` points to it.
+- `scripts/build.mjs` copies `src/pages/` and `public/` into `dist/`, then calls the localization and blog generators, applies metadata, navigation, and external-link transforms, and writes the sitemap.
 - `server.mjs` serves a selected directory locally; the default directory is `dist/`.
 - `wrangler.config.ts` points Cloudflare deployment at `dist/` as its static assets directory.
 
@@ -54,7 +55,7 @@ npm run build
 npm run check:site
 ```
 
-The site check validates local link targets using the same directory-index behavior as static hosting. It checks `lang`, title, description, canonical URL, and Open Graph title, description, and image metadata on pages under `/ko/`, `/en/`, and `/ja/`. For `og:image` URLs on `jyc8369.dev`, it also verifies that the image exists in `dist/` and uses a PNG, JPG, JPEG, or WebP extension.
+The site check validates local link targets using the same directory-index behavior as static hosting. It checks that every `sitemap.xml` URL exists and is not `noindex`. It checks `lang`, title, description, canonical URL, and Open Graph title, description, and image metadata on pages under `/ko/`, `/en/`, and `/ja/`. For `og:image` URLs on `jyc8369.dev`, it also verifies that the image exists in `dist/` and uses a PNG, JPG, JPEG, or WebP extension.
 
 Build the static site into `dist/`:
 
@@ -68,7 +69,7 @@ The blog generator validates the slug, localized titles and descriptions, ISO 86
 
 ## Deployment
 
-`.github/workflows/deploy.yml` runs when changes are pushed to `main`, or when manually dispatched. It uses Node.js 24, runs `npm ci`, runs `npm test`, checks for the `CLOUDFLARE_API_TOKEN` secret in the `production` GitHub environment, builds with `npm run build`, then deploys with `npx cf deploy`. The workflow requires the token; do not commit credentials.
+`.github/workflows/deploy.yml` runs when changes are pushed to `main`, or when manually dispatched. It uses Node.js 24, runs `npm ci`, runs `npm test`, checks for the `CLOUDFLARE_API_TOKEN` secret in the `production` GitHub environment, builds with `npm run build`, runs `npm run check:site`, then deploys with `npx cf deploy`. The workflow requires the token; do not commit credentials.
 
 The deployment target is Cloudflare Workers Static Assets, configured to use `dist/`. No GitHub Release or downloadable website package is defined by this repository.
 
