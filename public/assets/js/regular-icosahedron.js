@@ -48,7 +48,7 @@
   let yaw = -0.42;
   let pitch = 0.24;
   let zoom = 1;
-  // Respect reduced-motion by starting still, while keeping explicit opt-in available.
+  // Starts still; the button is an explicit opt-in, also with reduced motion.
   let rotating = false;
   let drawingFrame = 0;
   let previousFrame = 0;
@@ -97,6 +97,8 @@
   }
 
   function draw() {
+    if (drawingFrame) cancelAnimationFrame(drawingFrame);
+    drawingFrame = 0;
     if (!width || !height) return;
     const styles = getComputedStyle(document.documentElement);
     const background = styles.getPropertyValue("--surface-raised").trim() || "#111111";
@@ -159,11 +161,9 @@
   }
 
   rotationButton.addEventListener("click", () => {
-    if (reduceMotion.matches) return;
     rotating = !rotating;
     setRotationState();
-    if (rotating && !drawingFrame) draw();
-    else if (!rotating && drawingFrame) cancelAnimationFrame(drawingFrame);
+    draw();
   });
   edgeToggle.addEventListener("change", draw);
   zoomInput.addEventListener("input", () => setZoom(zoomInput.value));
@@ -171,7 +171,6 @@
     yaw = -0.42;
     pitch = 0.24;
     setZoom(100);
-    if (rotating && !drawingFrame) draw();
   });
 
   canvas.addEventListener("pointerdown", (event) => {
