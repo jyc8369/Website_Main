@@ -54,7 +54,7 @@ npm run build
 npm run check:site
 ```
 
-The site check validates local link targets using the same directory-index behavior as static hosting. It checks `lang`, title, description, canonical URL, and Open Graph title, description, and image metadata on pages under `/ko/`, `/en/`, and `/ja/`.
+The site check validates local link targets using the same directory-index behavior as static hosting. It checks `lang`, title, description, canonical URL, and Open Graph title, description, and image metadata on pages under `/ko/`, `/en/`, and `/ja/`. For `og:image` URLs on `jyc8369.dev`, it also verifies that the image exists in `dist/` and uses a PNG, JPG, JPEG, or WebP extension.
 
 Build the static site into `dist/`:
 

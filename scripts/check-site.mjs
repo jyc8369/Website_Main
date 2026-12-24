@@ -38,6 +38,21 @@ for (const file of htmlFiles) {
     for (const property of ["og:title", "og:description", "og:image"]) {
       if (!new RegExp(`<meta\\b(?=[^>]*\\bproperty=["']${property.replace(":", "\\:")}["'])[^>]*>`, "i").test(html)) errors.push(`${relative}: missing ${property}`);
     }
+    const ogImageTag = html.match(/<meta\b(?=[^>]*\bproperty=["']og:image["'])[^>]*>/i)?.[0];
+    const ogImage = ogImageTag ? attribute(ogImageTag, "content") : "";
+    if (ogImage.startsWith("https://jyc8369.dev/")) {
+      let imagePath;
+      try { imagePath = new URL(ogImage).pathname; }
+      catch { imagePath = ""; }
+      const imageFile = imagePath ? routeToFile(imagePath) : null;
+      if (!imageFile) errors.push(`${relative}: og:image path escapes site root: ${ogImage}`);
+      else {
+        try {
+          if (!(await stat(imageFile)).isFile()) errors.push(`${relative}: og:image file not found: ${ogImage}`);
+        } catch { errors.push(`${relative}: og:image file not found: ${ogImage}`); }
+        if (!/\.(png|jpe?g|webp)$/i.test(imagePath)) errors.push(`${relative}: og:image must use png, jpg, jpeg, or webp: ${ogImage}`);
+      }
+    }
     const canonical = html.match(/<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/i)?.[0];
     if (!canonical || !/^https:\/\//i.test(attribute(canonical, "href"))) errors.push(`${relative}: missing absolute canonical URL`);
   }
