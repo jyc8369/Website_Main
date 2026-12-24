@@ -79,6 +79,8 @@ test("requires an explicit timezone, matching month folder, and every language b
   const result = await generateBlog({ contentDir, outputDir });
   assert.equal(result.generated, 0);
   assert.equal(result.skipped, 3);
+  assert.deepEqual(result.skippedPosts.map((post) => path.basename(post.filePath)).sort(), ["missing-ja", "missing-zone", "wrong-folder-date"]);
+  assert.match(result.skippedPosts.find((post) => post.filePath.endsWith("missing-zone")).reason, /timezone/);
 });
 
 test("keeps source-provided markup, links, code, and headings intact", async (t) => {

@@ -38,5 +38,5 @@ Use semantic body markup such as `<h2 id="...">`, `<p>`, `<ul>`, `<blockquote>`,
 - Routes remain `/ko/blog/YYYY/MM/slug/`, `/en/blog/YYYY/MM/slug/`, and `/ja/blog/YYYY/MM/slug/`.
 - Lists sort by `published_at` newest first, 20 posts per page, and use localized titles. Displayed date and route year/month come from the timestamp's calendar date in its stated timezone. Identical timestamps use the English slug as a stable tie-breaker.
 - Previous/next navigation follows the same timestamp ordering and route structure.
-- A missing or invalid translation excludes that post in all languages; other valid posts continue building.
+- A missing or invalid translation excludes that post in all languages; other valid posts are still generated. The build then lists each skipped post with the reason and exits with a non-zero status, so a deployment cannot silently drop a published article.
 - `npm test` checks localized output, metadata validation, timestamp ordering, TOC extraction, and preservation of HTML links/code.

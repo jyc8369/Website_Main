@@ -23,4 +23,8 @@ for (const locale of ["ko", "en", "ja"]) {
   const blogHtml = await readFile(blogPath, "utf8");
   if (!blog.generated && !blogHtml.includes('name="robots" content="noindex"')) await writeFile(blogPath, blogHtml.replace("<head>", '<head>\n  <meta name="robots" content="noindex">'), "utf8");
 }
-console.log(`Static site copied to dist/; generated ${blog.generated} blog post(s), skipped ${blog.skipped} invalid file(s).`);
+console.log(`Static site copied to dist/; generated ${blog.generated} blog post(s), skipped ${blog.skipped}.`);
+if (blog.skipped) {
+  console.error(`Skipped posts are missing from the site:\n${blog.skippedPosts.map(({ filePath, reason }) => `- ${filePath}: ${reason}`).join("\n")}`);
+  process.exitCode = 1;
+}

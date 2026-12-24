@@ -9,7 +9,7 @@ const PUBLISHED_AT_PATTERN = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]
  * Generate Korean, English, and Japanese article pages from shared JSON metadata and localized HTML bodies.
  *
  * @param {{contentDir?: string, outputDir?: string, siteName?: string}} options
- * @returns {Promise<{generated: number, skipped: number, articles: Array<{slug: string, date: string, koPath: string, enPath: string}>}>}
+ * @returns {Promise<{generated: number, skipped: number, skippedPosts: Array<{filePath: string, reason: string}>, articles: Array<{slug: string, date: string, koPath: string, enPath: string, jaPath: string}>}>}
  */
 export async function generateBlog({
   contentDir = "src/content/blog",
@@ -17,35 +17,14 @@ export async function generateBlog({
   siteName = "jyc8369.dev",
 } = {}) {
   const files = await collectArticleDirectories(contentDir);
-  const valid = [];
-  const skippedFiles = new Set();
+  const articles = [];
+  const skippedPosts = [];
 
   for (const filePath of files) {
     try {
-      const article = await readArticle(filePath, contentDir);
-      valid.push(article);
+      articles.push(await readArticle(filePath, contentDir));
     } catch (error) {
-      skippedFiles.add(filePath);
-      console.error(`[blog] Skipping ${filePath}: ${error.message}`);
-    }
-  }
-
-  // Reserve a full date+slug route in both locales so a collision cannot
-  // overwrite either generated page.
-  const routeGroups = new Map();
-  for (const article of valid) {
-    const routeKey = `${article.date.slice(0, 7).replace("-", "/")}/${article.slug}`.toLowerCase();
-    const group = routeGroups.get(routeKey) ?? [];
-    group.push(article);
-    routeGroups.set(routeKey, group);
-  }
-  const articles = [];
-  for (const [routeKey, group] of routeGroups) {
-    if (group.length > 1) {
-      for (const article of group) skippedFiles.add(article.filePath);
-      console.error(`[blog] Skipping ${group.map((article) => article.filePath).join(", ")}: route collision for /ko/blog/${routeKey}/ and /en/blog/${routeKey}/`);
-    } else {
-      articles.push(group[0]);
+      skippedPosts.push({ filePath, reason: error.message });
     }
   }
   articles.sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at) || a.slug.localeCompare(b.slug));
@@ -89,7 +68,8 @@ export async function generateBlog({
 
   return {
     generated: articles.length,
-    skipped: skippedFiles.size,
+    skipped: skippedPosts.length,
+    skippedPosts,
     articles: articles.map(({ slug, date, koPath, enPath, jaPath }) => ({ slug, date, koPath, enPath, jaPath })),
   };
 }

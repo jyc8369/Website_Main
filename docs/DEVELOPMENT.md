@@ -62,6 +62,8 @@ Build the static site into `dist/`:
 npm run build
 ```
 
+The build exits with a non-zero status when a post was skipped as invalid, after listing each skipped post and why.
+
 The blog generator validates the slug, localized titles and descriptions, ISO 8601 publication timestamp, matching year/month folder, and presence of all three non-empty HTML bodies. It derives the table of contents from identified `h1`–`h3` headings and preserves the existing localized routes and previous/next navigation. For the JSON schema, HTML authoring guidance, and generated behavior, see [`src/content/blog/README.md`](../src/content/blog/README.md) and [`scripts/blog/README.md`](../scripts/blog/README.md).
 
 ## Deployment
