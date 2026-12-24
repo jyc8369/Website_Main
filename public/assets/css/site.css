@@ -62,7 +62,7 @@ p { color: var(--body-text); }
 .eyebrow { display: block; font: 13px/1.7 var(--mono); letter-spacing: .045em; color: var(--muted); }
 .button-primary, .text-link, .back-link { display: inline-flex; align-items: center; gap: 20px; min-height: 44px; font-size: 16px; }
 .button-primary { margin-top: 24px; border-bottom: 1px solid var(--muted); }
-.button-primary:hover, .text-link:hover, .back-link:hover { color: white; border-color: white; }
+.button-primary:hover, .text-link:hover, .back-link:hover { color: var(--foreground); border-color: var(--foreground); }
 .button-primary span, .explore-arrow { transition: transform var(--motion); }
 .button-primary:hover span, .explore-item:hover .explore-arrow { transform: translateX(4px); }
 .text-link { text-decoration: underline; text-underline-offset: 6px; text-decoration-color: var(--muted); }
