@@ -25,6 +25,13 @@ test("metadata adds canonical, locale alternates, noindex and social metadata", 
   assert.match(result, /property="og:title" content="jyc8369\.dev — Lab"/);
 });
 
+test("metadata marks every blog and lab list page noindex but not articles", () => {
+  const html = '<!doctype html><html><head><meta name="description" content="A page."><title>A page</title></head><body></body></html>';
+
+  assert.match(addPageMetadata(html, "en/blog/page/2/index.html"), /name="robots" content="noindex"/);
+  assert.doesNotMatch(addPageMetadata(html, "en/blog/2026/10/post/index.html"), /name="robots"/);
+});
+
 test("metadata is idempotent when canonical and social tags already exist", () => {
   const html = '<html><head><title>Original</title><link rel="canonical" href="https://example.test/"><meta property="og:title" content="Original"></head></html>';
   const once = addPageMetadata(html, "en/about/index.html");

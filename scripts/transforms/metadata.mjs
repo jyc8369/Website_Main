@@ -21,7 +21,7 @@ export function addPageMetadata(html, relativePath) {
     updated = addToHead(updated, `${canonical}${alternates}`);
   }
 
-  if (/(?:blog|lab)\/index\.html$/.test(relativePath) && !/\bname="robots"\s+content="noindex"/i.test(updated)) {
+  if (/(?:^|\/)(?:(?:blog|lab)\/index|blog\/page\/\d+\/index)\.html$/.test(relativePath) && !/\bname="robots"\s+content="noindex"/i.test(updated)) {
     updated = addToHead(updated, '<meta name="robots" content="noindex">');
   }
 
