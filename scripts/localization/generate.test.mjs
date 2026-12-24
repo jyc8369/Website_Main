@@ -19,4 +19,5 @@ test("generates localized pages into the requested output directory", async (t) 
   assert.match(about, /href="\/en\/about\/"/);
   assert.match(lab, /href="\/ja\/lab\/regular-icosahedron\/"/);
   assert.match(privacy, /Privacy information for jyc8369\.dev/);
+  assert.match(privacy, /jsDelivr/);
 });
