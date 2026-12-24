@@ -12,21 +12,16 @@
       const browserLanguage = navigator.language?.toLowerCase() || "";
       selectedLanguage = browserLanguage.startsWith("ko") ? "ko" : browserLanguage.startsWith("ja") ? "ja" : "en";
     }
-html.lang = selectedLanguage;
-    document.title = selectedLanguage === "ko" ? "페이지를 찾을 수 없습니다 — jyc8369.dev" : "Page not found — jyc8369.dev";
+    html.lang = selectedLanguage;
+    const translations = selectedLanguage === "ko"
+      ? { home: "홈", blog: "블로그", lab: "실험실", about: "소개", navigation: "주요 메뉴", skip: "본문으로 건너뛰기", menu: "주요 메뉴 열기", language: "언어 선택", code: "KO", email: "이메일", contact: "연락처", title: "jyc8369.dev — 페이지를 찾을 수 없습니다", description: "요청하신 페이지를 찾을 수 없습니다." }
+      : selectedLanguage === "ja"
+        ? { home: "ホーム", blog: "ブログ", lab: "ラボ", about: "自己紹介", navigation: "メインメニュー", skip: "本文へスキップ", menu: "メニューを開く", language: "言語", code: "JA", email: "メール", contact: "連絡先", title: "jyc8369.dev — ページが見つかりません", description: "お探しのページは見つかりませんでした。" }
+        : { home: "Home", blog: "Blog", lab: "Lab", about: "About", navigation: "Main navigation", skip: "Skip to content", menu: "Open main navigation", language: "Choose language", code: "EN", email: "Email", contact: "Contact", title: "jyc8369.dev — Page not found", description: "The page you requested could not be found." };
+    document.title = translations.title;
     const description = document.querySelector('meta[name="description"]');
-    if (description) description.content = selectedLanguage === "ko" ? "요청하신 페이지를 찾을 수 없습니다." : "The page you requested could not be found.";
+    if (description) description.content = translations.description;
     document.querySelector(".wordmark")?.setAttribute("href", `/${selectedLanguage}/`);
-    const home = document.querySelector("[data-ui='nav-home']");
-    if (home) { home.href = `/${selectedLanguage}/`; home.textContent = ({ ko: "홈", en: "Home", ja: "ホーム" })[selectedLanguage]; }
-    const back = document.querySelector("[data-ui='not-found-back']");
-    if (back) {
-      back.textContent = ({ ko: "이전 페이지", en: "Go back", ja: "前のページへ" })[selectedLanguage];
-      back.addEventListener("click", () => {
-        if (history.length > 1) history.back();
-        else location.assign(`/${selectedLanguage}/`);
-      });
-    }
     for (const key of ["home", "blog", "lab", "about"]) {
       const routeKey = key === "home" ? "" : key === "about" ? "about" : key;
       document.querySelector(`[data-ui="nav-${key}"]`)?.setAttribute("href", `/${selectedLanguage}/${routeKey ? `${routeKey}/` : ""}`);
@@ -35,11 +30,6 @@ html.lang = selectedLanguage;
     document.querySelectorAll("[data-language='en']").forEach((option) => { option.href = "/en/"; });
     document.querySelectorAll("[data-language='ko']").forEach((option) => { option.href = "/ko/"; });
     document.querySelectorAll("[data-language='ja']").forEach((option) => { option.href = "/ja/"; });
-    const translations = selectedLanguage === "ko"
-      ? { home: "홈", blog: "블로그", lab: "실험실", about: "소개", skip: "본문으로 건너뛰기", menu: "주요 메뉴 열기", language: "언어 선택", code: "KO", email: "이메일", contact: "연락처", title: "페이지를 찾을 수 없습니다 — jyc8369.dev", description: "요청하신 페이지를 찾을 수 없습니다." }
-      : selectedLanguage === "ja"
-        ? { home: "ホーム", blog: "ブログ", lab: "ラボ", about: "自己紹介", skip: "本文へスキップ", menu: "メニューを開く", language: "言語", code: "JA", email: "メール", contact: "連絡先", title: "ページが見つかりません — jyc8369.dev", description: "お探しのページは見つかりませんでした。" }
-        : { home: "Home", blog: "Blog", lab: "Lab", about: "About", skip: "Skip to content", menu: "Open main navigation", language: "Choose language", code: "EN", email: "Email", contact: "Contact", title: "Page not found — jyc8369.dev", description: "The page you requested could not be found." };
     for (const [key, label] of Object.entries({ home: translations.home, blog: translations.blog, lab: translations.lab, about: translations.about })) {
       const link = document.querySelector(`[data-ui='nav-${key}']`);
       if (link) link.textContent = label;
@@ -49,7 +39,7 @@ html.lang = selectedLanguage;
     document.querySelector("#language-menu")?.setAttribute("aria-label", translations.language);
     document.querySelector("[data-ui='language-code']")?.replaceChildren(document.createTextNode(translations.code));
     document.querySelector(".menu-toggle")?.setAttribute("aria-label", translations.menu);
-    document.querySelector(".site-nav")?.setAttribute("aria-label", translations.language === "언어 선택" ? "주요 메뉴" : "Main navigation");
+    document.querySelector(".site-nav")?.setAttribute("aria-label", translations.navigation);
     document.querySelector(".footer-links")?.setAttribute("aria-label", translations.contact);
     document.querySelector("[data-ui='footer-email-label']")?.replaceChildren(document.createTextNode(translations.email));
   }
